@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 
 export default function IndexLines() {
@@ -19,7 +20,16 @@ export default function IndexLines() {
           {rows.map((r) => (
             <tr key={r.id}>
               <td>{r.camera_name}</td>
-              <td className="mono">{r.seq}</td>
+              <td className="mono">
+                <Link
+                  className="seq-link"
+                  to={`/segments/${r.segment_id}`}
+                  data-testid={`index-seq-link-${r.id}`}
+                  title={`索引行指向片段 id=${r.segment_id}`}
+                >
+                  {r.seq}
+                </Link>
+              </td>
               <td className="mono">{r.slot_no}</td>
               <td><span className={`tag tag-${r.seg_state}`}>{r.seg_state}</span></td>
               <td><span className={`tag tag-${r.state}`}>{r.state}</span></td>

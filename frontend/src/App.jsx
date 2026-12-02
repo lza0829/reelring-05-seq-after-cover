@@ -4,6 +4,7 @@ import RingFace from "./pages/RingFace";
 import Cameras from "./pages/Cameras";
 import Ingest from "./pages/Ingest";
 import Segments from "./pages/Segments";
+import SegmentDetail from "./pages/SegmentDetail";
 import IndexLines from "./pages/IndexLines";
 import Power from "./pages/Power";
 import CardFace from "./pages/CardFace";
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/cams" element={<Cameras />} />
           <Route path="/ingest" element={<Ingest />} />
           <Route path="/segments" element={<Segments />} />
+          <Route path="/segments/:id" element={<SegmentDetail />} />
           <Route path="/index" element={<IndexLines />} />
           <Route path="/power" element={<Power />} />
           <Route path="/card" element={<CardFace />} />

@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
+
+function initialCameraId() {
+  const q = new URLSearchParams(window.location.search).get("camera_id");
+  const n = Number(q);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
 
 export default function RingFace() {
   const [cams, setCams] = useState([]);
-  const [cid, setCid] = useState(1);
+  const [cid, setCid] = useState(initialCameraId);
   const [face, setFace] = useState(null);
   const [err, setErr] = useState("");
 
@@ -40,9 +47,21 @@ export default function RingFace() {
               const ang = (Math.PI * 2 * i) / slots.length - Math.PI / 2;
               const x = 130 + Math.cos(ang) * 108;
               const y = 130 + Math.sin(ang) * 108;
-              return (
+              const chip = `${s.slot_no} ${s.state}`;
+              return s.segment_id != null ? (
+                <Link
+                  key={s.slot_no}
+                  className="slot-chip slot-chip-link"
+                  style={{ left: x, top: y }}
+                  to={`/segments/${s.segment_id}`}
+                  data-testid={`disk-chip-${s.slot_no}`}
+                  title={`槽 ${s.slot_no}：片段序号 ${s.seq}（id=${s.segment_id}）`}
+                >
+                  {chip}
+                </Link>
+              ) : (
                 <div key={s.slot_no} className="slot-chip" style={{ left: x, top: y }}>
-                  {s.slot_no} {s.state}
+                  {chip}
                 </div>
               );
             })}
@@ -53,9 +72,21 @@ export default function RingFace() {
             </thead>
             <tbody>
               {slots.map((s) => (
-                <tr key={s.slot_no}>
+                <tr key={s.slot_no} data-testid={`disk-slot-row-${s.slot_no}`}>
                   <td className="mono">{s.slot_no}</td>
-                  <td className="mono">{s.seq ?? "—"}</td>
+                  <td className="mono">
+                    {s.segment_id != null ? (
+                      <Link
+                        className="seq-link"
+                        to={`/segments/${s.segment_id}`}
+                        data-testid={`disk-seq-link-${s.slot_no}`}
+                      >
+                        {s.seq ?? "—"}
+                      </Link>
+                    ) : (
+                      s.seq ?? "—"
+                    )}
+                  </td>
                   <td>{s.frames}</td>
                   <td><span className={`tag tag-${s.state}`}>{s.state}</span></td>
                   <td>{s.index_state ? <span className={`tag tag-${s.index_state}`}>{s.index_state}</span> : "—"}</td>
